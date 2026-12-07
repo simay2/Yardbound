@@ -45,6 +45,7 @@ function seatedCat(p, o, t) {
   path('M-15 2 Q-17 14 -13 30 L-15 39 Q-17 43 -10 43 L-4 41 Q5 45 13 42 Q23 42 18 33 Q16 26 19 15 L17 5Z',white);
   path('M-9 20 Q-7 29 -7 39 Q-11 44 -5 44 L0 43 M0 21 Q3 30 1 40 Q0 44 6 44 L10 42',null,outline,2);
   path('M-11 33 L-10 40 M15 30 Q8 34 8 40',null,outline,1.6);
+  if(o.slippers){oval(-4,42,6,3.4,'#f5a9c0',outline,1.8);oval(6,42,6,3.4,'#f5a9c0',outline,1.8);}
   catFace(p,o,t);
 }
 
@@ -63,13 +64,25 @@ function catFace(p,o,t){
   path('M26 1 l4 -2 M-28 -8 l-4 -1',null,outline,1.6);
   if(o.scarf) { p.path('M-14 10 Q0 15 13 10 L15 15 Q1 21 -13 15Z','#e45971'); p.path('M9 17 L18 28 20 22 25 22 15 13Z','#ed7784'); }
   if(o.bell) { path('M-14 10 Q0 16 13 10',null,'#da5266',3.6); oval(0,16,3.8,3.8,'#f1c24f',outline,1.6); }
+  if(o.hat) wizardHat(p,3,-34,-.08);
+}
+
+// The wizard hat sits between the ears; (x,y) is the middle of the brim.
+function wizardHat(p,x,y,tilt=0){
+  const {ctx,path,oval}=p;
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
+  oval(0,0,16,4.2,'#43397f',outline,2.2);
+  path('M-10 -1 Q-4 -14 4 -30 Q7 -16 10 -1Z','#5b4fa8',outline,2.2);
+  path('M-9 -4 Q0 -1 9 -4',null,'#f1c24f',2.4);
+  oval(1,-15,1.9,1.9,'#ffe27a');oval(-3,-9,1.3,1.3,'#ffe27a');oval(4.5,-23,1.1,1.1,'#ffe27a');
+  ctx.restore();
 }
 
 // The paw is anchored at the wrist; tint and layer order separate the near
 // and far legs even when the two silhouettes overlap mid-stride.
-function paw(p, x, y, angle, lift, far) {
+function paw(p, x, y, angle, lift, far, slippers) {
   const {ctx,path,oval}=p;
-  const fur=far?'#c6d6dc':white;
+  const fur=slippers?(far?'#d98aa5':'#f5a9c0'):far?'#c6d6dc':white;
   ctx.save();
   ctx.translate(x,y); ctx.rotate(angle); ctx.scale(1,1-lift*.22);
   path('M-5 -2 Q-6 7 -3 14 L-4 20 Q-5 25 -1 25 L5 24 Q9 23 7 19 L3 17 4 12 Q6 5 4 -1Z',fur,outline,2.4);
@@ -95,7 +108,7 @@ function walkingCat(p,o,t){
     const leg=(x,y,phaseShift,far)=>{
       const angle=o.moving?Math.sin(phase+phaseShift):0;
       const lift=o.moving?Math.max(0,Math.cos(phase+phaseShift)):0;
-      paw(p,x,y-lift*4,angle*.67,lift,far);
+      paw(p,x,y-lift*4,angle*.67,lift,far,o.slippers);
     };
     leg(-16,10,0,true);leg(14,10,Math.PI,true);
     path('M-28 -1 Q-22 -10 -7 -9 Q6 -9 16 -17 L28 -7 Q27 9 19 20 Q14 24 3 20 Q-5 17 -16 21 Q-31 21 -30 10Z',white);
@@ -108,13 +121,14 @@ function walkingCat(p,o,t){
     path('M24 0 q3 2 6 -1 M-12 -1 l-9 -1 M-12 2 l-7 3',null,outline,1.4);
     if(o.scarf){path('M-15 10 Q-2 18 13 12 L14 17 Q0 24 -16 16Z','#e65d74');path('M-14 14 Q-19 9 -30 13 L-27 16 -31 19 Q-21 17 -13 19Z','#f88288');}
     if(o.bell){path('M-15 10 Q-2 18 13 12',null,'#da5266',3.6);oval(2,18,3.8,3.8,'#f1c24f',outline,1.6);}
+    if(o.hat)wizardHat(p,0,-28,.12);
     ctx.restore();
   }else{
     const back=o.facing==='back';
     const leg=(x,y,offset,far)=>{
       const wave=o.moving?Math.sin(phase+offset):0;
       const lift=Math.max(0,wave);
-      paw(p,x+wave*1.5,y+wave*7,-wave*.18,lift,far);
+      paw(p,x+wave*1.5,y+wave*7,-wave*.18,lift,far,o.slippers);
     };
     leg(-13,4,0,true);leg(14,4,Math.PI,true);
     oval(0,7,17,24,white,outline,2.8);
@@ -127,6 +141,7 @@ function walkingCat(p,o,t){
       path('M-10 9 Q-6 12 -4 9 M-2 13 Q1 15 4 12',null,'#c5d5db',1.7);
       if(o.scarf)path('M-13 14 Q0 20 14 15 L14 20 Q0 25 -14 20Z','#e65d74');
       if(o.bell)path('M-13 14 Q0 20 14 15',null,'#da5266',3.6);
+      if(o.hat)wizardHat(p,1,-30);
     }else catFace(p,o,t);
     ctx.restore();
     if(back)raisedTail(p,2,22,-.27+tailSwing);
@@ -359,6 +374,43 @@ function thimbleItem({path,oval}) {
   path('M-10 8 h20',null,outline,3.2);
   path('M-5 -9 q2 -2 5 -2',null,'#fff0b0',1.4);
 }
+function toyMouseItem({path,oval}) {
+  path('M14 4 Q24 6 22 -2 Q21 -9 27 -10',null,'#e79bb0',2.2);
+  oval(3,2,14,9,'#b9b4c8',outline,2.4);
+  path('M-2 -4 l2 2 m2 -3 l2 2 m2 -3 l2 2',null,'#8d879e',1.2);
+  oval(-9,-9,4.6,4.6,'#b9b4c8',outline,2);oval(-9,-9,2.3,2.3,'#f3a9bd');
+  oval(-11,0,8,6.5,'#c7c2d4',outline,2.2);
+  oval(-2,-10,4.6,4.6,'#b9b4c8',outline,2);oval(-2,-10,2.3,2.3,'#f3a9bd');
+  oval(-19,1,2.3,2,'#f07a9a');oval(-13,-2,1.4,1.7,outline);path('M-18 4 l-5 1 m5 1 l-4 3',null,outline,1);
+}
+function teddyItem({path,oval}) {
+  const fur='#c68a55',light='#ecc795';
+  oval(0,9,11,10,fur,outline,2.3);oval(0,10,6,6,light);
+  oval(-12,6,4,6,fur,outline,2);oval(12,6,4,6,fur,outline,2);
+  oval(-7,18,5,3.6,fur,outline,2);oval(7,18,5,3.6,fur,outline,2);
+  oval(-9,-15,4.6,4.6,fur,outline,2);oval(9,-15,4.6,4.6,fur,outline,2);oval(-9,-15,2.2,2.2,light);oval(9,-15,2.2,2.2,light);
+  oval(0,-7,11,9.5,fur,outline,2.3);oval(0,-4,5,3.6,light);oval(0,-5.5,1.8,1.3,outline);
+  oval(-4.5,-9,1.4,1.7,outline);oval(4.5,-9,1.4,1.7,outline);path('M-1.5 -3 Q0 -1.8 1.5 -3',null,outline,1);
+  path('M-6 2 L0 4 L6 2 L4 7 L0 4 L-4 7Z','#da5266',outline,1.4);
+}
+function pawsItem({oval}) {
+  for(const [x,y] of [[-8,3],[8,-1]]){
+    oval(x,y+3,7,8,'#f5a9c0',outline,2.2);oval(x,y+5,3.6,2.8,'#d9668a');
+    oval(x-4.4,y-4,1.8,2.2,'#d9668a');oval(x,y-5.6,1.8,2.2,'#d9668a');oval(x+4.4,y-4,1.8,2.2,'#d9668a');
+  }
+}
+function hatItem(p) { p.ctx.translate(0,10); wizardHat(p,0,0,-.1); }
+function featherItem({path,oval}) {
+  path('M-14 15 L7 -6',null,'#8a5a3a',3.4);
+  path('M7 -6 Q12 -24 22 -20 Q18 -10 7 -6Z','#7fd0c6',outline,1.8);path('M7 -6 Q16 -17 20 -19',null,'#e6fbf7',1.1);
+  path('M7 -6 Q24 -12 25 -2 Q15 -1 7 -6Z','#f793a9',outline,1.8);path('M7 -6 Q17 -6 23 -3',null,'#ffe3ea',1.1);
+  oval(7,-6,2.4,2.4,'#f1c24f',outline,1.3);
+}
+function boxItem({path}) {
+  path('M-17 -4 L-24 -13 L-6 -13 L0 -4Z','#ddb478',outline,2);path('M17 -4 L24 -13 L6 -13 L0 -4Z','#ddb478',outline,2);
+  path('M-16 -4 L16 -4 L16 15 L-16 15Z','#c99a5e',outline,2.3);
+  path('M-16 1 L16 1',null,'#a87b44',1.2);path('M-9 7 l3 3 m0 -3 l-3 3',null,'#8a6232',1.2);
+}
 // ---- Bosses ----
 // Medusa: snake hair that writhes; her eyes blaze gold just before the stone gaze.
 function medusa({ctx,path,oval,live},o,t) {
@@ -444,6 +496,127 @@ function sphinx({ctx,path,oval},o,t) {
   oval(21,-40,4,3,'#e3b94e',outline,1.4);
 }
 
+// ---- More enemies ----
+// Spray bottle: a grumpy water squirter. The trigger squeezes before it sprays.
+function spray({ctx,path,oval},o,t) {
+  path('M-16 -6 Q-18 30 -14 40 L14 40 Q18 30 16 -6Z','#9fd6f0');
+  path('M-15 16 Q0 20 15 16 L14 38 Q0 41 -14 38Z','#62b2dd',null);
+  oval(-7,26,3,3,'#e6f6ff');oval(5,32,2,2,'#e6f6ff');
+  path('M-9 -6 L-8 -14 L8 -14 L9 -6Z','#ffffff');
+  path('M-10 -14 L-12 -30 Q-12 -36 -4 -36 L20 -36 Q26 -36 26 -30 L24 -24 L8 -24 L8 -14Z','#f08aa0');
+  path('M24 -33 L33 -33 L33 -27 L24 -27Z','#ffffff',outline,2);
+  ctx.save();ctx.translate(3,-22);ctx.rotate(o.charging?.35:0);path('M0 0 Q-4 12 2 17 L6 15 Q2 8 4 0Z','#f08aa0');ctx.restore();
+  oval(-6,6,2.4,3,outline);oval(6,6,2.4,3,outline);
+  path('M-10 0 l6 3 M10 0 l-6 3',null,outline,2);
+  path('M-4 14 Q0 11 4 14',null,outline,1.6);
+}
+
+// Kitsune: a white fox spirit with three tails and red markings.
+function kitsune({ctx,path,oval},o,t) {
+  for(let i=0;i<3;i++){
+    ctx.save();ctx.translate(-12,16);ctx.rotate(-1.15+i*.42+Math.sin(t*3+i)*.08);
+    path('M0 0 Q-12 -18 -7 -40 Q5 -32 7 -16 Q8 -4 0 0Z','#fff6ea');
+    path('M-7 -40 Q-1 -36 2 -30 Q-4 -31 -7 -40Z','#e8604f',null);
+    ctx.restore();
+  }
+  path('M-12 30 L-13 40 L-5 40 L-5 30Z M5 30 L5 40 L13 40 L12 30Z','#fff6ea');
+  path('M-16 2 Q-20 24 -12 34 L12 34 Q20 24 14 2Z','#fff6ea');
+  path('M-8 10 Q0 14 8 10',null,'#e8604f',2);
+  path('M-18 -12 Q-20 -28 -12 -40 L-6 -26 Q0 -28 6 -26 L12 -40 Q20 -28 18 -12 Q14 2 0 6 Q-14 2 -18 -12Z','#fff6ea',outline,2.8);
+  path('M-13 -35 L-9 -27 L-14 -25Z M13 -35 L9 -27 L14 -25Z','#e8604f',null);
+  path('M-13 -17 l6 2 M13 -17 l-6 2',null,'#e8604f',2.4);
+  path('M0 -25 l-2 4 2 2 2 -2Z','#e8604f',null);
+  path('M-11 -12 q3 -2.5 6 0 M5 -12 q3 -2.5 6 0',null,outline,2.2);
+  oval(0,-3,2.2,1.7,outline);
+}
+
+// Storm cloud: fluffy and sulky; it darkens and crackles just before the lightning.
+function cloud({path,oval},o,t) {
+  const dark=o.charging,c=dark?'#7d88a2':'#d3dbe8';
+  oval(-19,2,15,12,c,outline,2.6);oval(17,2,16,13,c,outline,2.6);oval(0,-9,20,17,c,outline,2.6);
+  oval(0,5,26,10,c);oval(-17,1,12,9,c);oval(15,1,13,10,c);oval(0,-6,17,13,c);
+  oval(-7,-2,2.3,2.9,outline);oval(7,-2,2.3,2.9,outline);
+  if(dark){path('M-11 -9 l6 3 M11 -9 l-6 3',null,outline,2);path('M-5 8 Q0 4 5 8',null,outline,1.8);
+    path('M-2 14 L-8 27 L-2 27 L-6 39 L7 22 L1 22 L5 14Z','#ffd84a',outline,1.6);}
+  else{path('M-4 6 Q0 8 4 6',null,outline,1.6);path('M-14 16 l-2 5 M0 18 l-2 5 M13 16 l-2 5',null,'#7fb3e0',2);}
+}
+
+// Gargoyle: grey stone while asleep; awake, its eyes burn red.
+function gargoyle({path,oval},o,t) {
+  const stone=o.mode==='stone',c=stone?'#a2a2aa':'#7d8290';
+  path('M-12 -4 Q-34 -26 -42 -6 Q-33 -8 -31 1 Q-24 -4 -19 5Z M12 -4 Q34 -26 42 -6 Q33 -8 31 1 Q24 -4 19 5Z',stone?'#919199':'#676c7b');
+  path('M-18 0 Q-22 24 -18 36 L18 36 Q22 24 18 0 Q10 -6 0 -6 Q-10 -6 -18 0Z',c);
+  path('M-18 36 l-3 4 m6 -4 l0 4 M18 36 l3 4 m-6 -4 l0 4',null,outline,2);
+  path('M-16 -14 Q-18 -30 -8 -32 L-12 -42 L-2 -32 Q0 -33 2 -32 L12 -42 L8 -32 Q18 -30 16 -14 Q12 -4 0 -2 Q-12 -4 -16 -14Z',c,outline,2.8);
+  if(stone){path('M-10 -19 h6 M4 -19 h6',null,outline,2.2);path('M-10 10 l4 6 -2 6 M8 4 l-3 5 M-4 -26 l2 4',null,'#6d6d75',1.4);}
+  else{oval(-6,-19,2.8,2.3,'#ff5b4a',outline,1.2);oval(6,-19,2.8,2.3,'#ff5b4a',outline,1.2);path('M-11 -24 l6 2 M11 -24 l-6 2',null,outline,2.2);}
+  path('M-6 -9 Q0 -6 6 -9',null,outline,1.8);
+  if(!stone)path('M-4 -9 l1 3 1 -3 M2 -9 l1 3 1 -3','#ffffff',outline,1);
+}
+
+// ---- More bosses ----
+function dogHead({path,oval},angry) {
+  path('M-18 -20 L-22 -38 L-8 -26Z M18 -20 L22 -38 L8 -26Z','#3a2e2e');
+  path('M-20 -10 Q-22 -26 0 -28 Q22 -26 20 -10 Q22 6 10 12 Q0 15 -10 12 Q-22 6 -20 -10Z','#5b4848',outline,2.8);
+  oval(0,2,11,8,'#77615f',outline,2);
+  path('M-5 -4 Q0 -7 5 -4 Q3 0 0 0 Q-3 0 -5 -4Z',outline,null);
+  oval(-8,-12,2.8,2.3,'#ff6a3d',outline,1.2);oval(8,-12,2.8,2.3,'#ff6a3d',outline,1.2);
+  path('M-13 -18 l8 3 M13 -18 l-8 3',null,outline,2.4);
+  if(angry){path('M-7 5 Q0 16 7 5Z','#8a2f3a',outline,1.8);path('M-5 5 l1.5 3 1.5 -3 M2 5 l1.5 3 1.5 -3','#ffffff',outline,1);}
+  else path('M-5 7 Q0 10 5 7',null,outline,1.6);
+}
+// Cerberus: the three-headed guardian dog.
+function cerberus(p,o,t) {
+  const {ctx,path,oval}=p,angry=o.charging||o.mode==='breath'||o.mode==='dash';
+  path('M30 20 Q46 12 44 -4',null,outline,8);path('M30 20 Q46 12 44 -4',null,'#4a3b3b',5);
+  path('M-34 0 Q-40 30 -30 40 L30 40 Q40 30 34 0 Q20 -8 0 -8 Q-20 -8 -34 0Z','#4a3b3b');
+  oval(-24,41,9,4,'#3a2e2e',outline,2);oval(24,41,9,4,'#3a2e2e',outline,2);
+  path('M-30 6 Q0 16 30 6 L30 12 Q0 22 -30 12Z','#b83b3b');
+  for(const x of [-20,0,20])path('M'+(x-3)+' 13 l3 6 3 -6Z','#e3d3b0',outline,1);
+  for(const [x,y,sc,r] of [[-24,-12,.72,-.3],[24,-12,.72,.3],[0,-22,.88,0]]){
+    ctx.save();ctx.translate(x,y+(angry?Math.sin(t*20+x)*1.5:0));ctx.rotate(r);ctx.scale(sc,sc);dogHead(p,angry);ctx.restore();
+  }
+}
+
+// Kraken: a great purple octopus with writhing tentacles.
+function kraken({path,oval,live},o,t) {
+  for(let i=-3;i<=3;i++){
+    if(!i)continue;
+    const w=Math.sin(t*3+i)*6,d='M'+(i*8)+' 20 Q'+(i*17+w).toFixed(1)+' 38 '+(i*23)+' '+(30+Math.cos(t*3+i)*4).toFixed(1);
+    live(d,null,outline,11);live(d,null,'#8b5fb0',8);
+  }
+  path('M-28 18 Q-34 -10 -20 -30 Q0 -48 20 -30 Q34 -10 28 18 Q0 28 -28 18Z','#9b6cc2',outline,3);
+  oval(-14,-20,4,3,'#b98ddb');oval(12,-26,5,3.5,'#b98ddb');oval(18,-8,3,2.5,'#b98ddb');
+  const glare=o.charging;
+  oval(-10,0,7,8,glare?'#ffe066':'#fff6d8',outline,2);oval(10,0,7,8,glare?'#ffe066':'#fff6d8',outline,2);
+  path('M-14 0 h8 M6 0 h8',null,outline,3);
+  path('M-6 12 Q0 15 6 12',null,outline,1.8);
+}
+
+// Minotaur: a bull-headed brute with a big double axe and a golden nose ring.
+function minotaur({ctx,path,oval},o,t) {
+  const rage=o.charging||o.mode==='dash';
+  path('M-20 26 L-22 46 L-6 46 L-8 26Z M8 26 L6 46 L22 46 L20 26Z','#5a3a2a');
+  oval(-14,46,9,3,'#2c2422');oval(14,46,9,3,'#2c2422');
+  path('M-30 -4 Q-36 26 -20 30 L20 30 Q36 26 30 -4 Q16 -14 0 -14 Q-16 -14 -30 -4Z','#9a6a4a');
+  path('M-14 -4 Q0 2 14 -4',null,'#7a4e36',2);
+  path('M-24 16 L24 16 L20 30 L-20 30Z','#b83b3b');
+  oval(-34,6,9,16,'#9a6a4a',outline,2.6);
+  ctx.save();ctx.translate(34,-2);ctx.rotate(rage?-.9:-.2);
+  path('M-2 4 L-2 -42',null,'#6b4a32',4.5);
+  path('M-2 -40 Q14 -48 17 -30 Q12 -22 -2 -26Z M-2 -40 Q-18 -48 -21 -30 Q-16 -22 -2 -26Z','#c9d2da',outline,2);
+  ctx.restore();
+  oval(34,4,9,15,'#9a6a4a',outline,2.6);
+  path('M-14 -40 Q-30 -44 -34 -58 Q-24 -50 -12 -46Z M14 -40 Q30 -44 34 -58 Q24 -50 12 -46Z','#f1e3c4');
+  path('M-16 -34 l-10 2 6 5Z M16 -34 l10 2 -6 5Z','#7a4a32');
+  path('M-16 -26 Q-18 -44 0 -46 Q18 -44 16 -26 Q14 -14 0 -12 Q-14 -14 -16 -26Z','#7a4a32',outline,2.8);
+  oval(0,-20,10,7,'#c48c6c',outline,2);oval(-4,-20,1.6,1.6,outline);oval(4,-20,1.6,1.6,outline);
+  path('M-4 -14 Q0 -9 4 -14',null,'#e3b94e',2.2);
+  oval(-8,-32,2.2,2.6,rage?'#ff5b4a':outline);oval(8,-32,2.2,2.6,rage?'#ff5b4a':outline);
+  path('M-13 -38 l8 3 M13 -38 l-8 3',null,outline,2.6);
+  if(rage)path('M-7 -17 q-7 2 -9 7 M7 -17 q7 2 9 7',null,'#ffffffb0',2);
+}
+
 // The cat's human: kneels with open arms, then hugs the cat tight.
 function owner(p,o,t) {
   const {ctx,path,oval}=p,skin='#f2c7a5',sweater='#e98a6b';
@@ -460,7 +633,7 @@ function owner(p,o,t) {
   path('M-5 -26 Q0 -21 5 -26',null,outline,1.8);
   oval(-10,-27,3,1.8,'#f19b8f');oval(10,-27,3,1.8,'#f19b8f');
   if(o.hug){
-    ctx.save();ctx.translate(0,8);ctx.scale(.42,.42);cat(p,{scarf:o.scarf,bell:o.bell},t);ctx.restore();
+    ctx.save();ctx.translate(0,8);ctx.scale(.42,.42);cat(p,{scarf:o.scarf,bell:o.bell,hat:o.hat,slippers:o.slippers},t);ctx.restore();
     for(const s of [-1,1]){
       const d='M'+(s*22)+' -8 Q'+(s*30)+' 14 '+(s*10)+' 20 Q'+(s*2)+' 22 '+(-s*6)+' 16';
       path(d,null,outline,9);path(d,null,sweater,6);oval(-s*7,15,5,4.5,skin,outline,2);
@@ -477,9 +650,9 @@ function owner(p,o,t) {
   ctx.restore();
 }
 
-const pickups={scarf:p=>scarf(p,true),bell:bellItem,fish:fishItem,thimble:thimbleItem};
+const pickups={scarf:p=>scarf(p,true),bell:bellItem,fish:fishItem,thimble:thimbleItem,toymouse:toyMouseItem,teddy:teddyItem,paws:pawsItem,hat:hatItem,feather:featherItem,box:boxItem};
 
-const artists={cat,unicorn,lep,felix,witch,mouse,moth,teapot,phoenix,dragon,dog,cucumber,medusa,giant,loki,sphinx,owner};
+const artists={cat,unicorn,lep,felix,witch,mouse,moth,teapot,phoenix,dragon,dog,cucumber,medusa,giant,loki,sphinx,owner,spray,kitsune,cloud,gargoyle,cerberus,kraken,minotaur};
 export function drawSprite(ctx,type,x,y,size,time=0,options={}) {
   ctx.save();
   const stride=type!=='cat'&&options.moving?Math.sin(time*12):0;

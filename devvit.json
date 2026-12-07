@@ -1,0 +1,8 @@
+{
+  "$schema":"https://developers.reddit.com/schema/config-file.v1.json",
+  "name":"yarnbound-dream",
+  "post":{"dir":"dist","entrypoints":{"default":{"entry":"index.html","height":"tall"}}},
+  "server":{"dir":"build/server","entry":"index.cjs"},
+  "permissions":{"reddit":true},
+  "menu":{"items":[{"label":"Create Yarnbound dream","location":"subreddit","forUserType":"moderator","endpoint":"/internal/menu/create"}]}
+}

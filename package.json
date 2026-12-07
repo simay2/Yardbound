@@ -1,0 +1,1 @@
+{"name":"yarnbound-dream","version":"0.1.0","private":true,"type":"module","scripts":{"build":"esbuild reddit/server.js --bundle --platform=node --format=cjs --outfile=build/server/index.cjs","playtest":"npm run build && npx --yes devvit@0.15.6 playtest"},"dependencies":{"@devvit/web":"0.15.6"},"devDependencies":{"esbuild":"0.25.12"}}
